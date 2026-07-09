@@ -1,0 +1,20 @@
+[
+  "Age",
+  "Educational_to_Recreational_Ratio",
+  "impact_Eye_Strain",
+  "impact_Anxiety",
+  "impact_Poor_Sleep",
+  "impact_Obesity_Risk",
+  "Gender_Female",
+  "Gender_Male",
+  "Primary_Device_Laptop",
+  "Primary_Device_Smartphone",
+  "Primary_Device_TV",
+  "Primary_Device_Tablet",
+  "Urban_or_Rural_Rural",
+  "Urban_or_Rural_Urban",
+  "High_Screen_Time",
+  "High_Educational_Usage",
+  "Age_x_Ratio",
+  "Cluster"
+]

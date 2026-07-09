@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screen Time Classifier (GUI)</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  .container {
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+    width: 420px;
+  }
+  h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 25px;
+  }
+  label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+  }
+  button:hover {
+    background: #0056b3;
+  }
+  .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 5px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+  }
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+  /* Popup message style */
+  .result-popup {
+    display: none;               
+    position: fixed;             
+    top: 50%;                    
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 20px 25px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    z-index: 1000;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Kids Screen Time prediction </h2>
+  <form id="predictForm">
+    <label for="name">Child Name:</label>
+    <input type="text" id="name" name="name" required>
+
+    <label for="age">Age:</label>
+    <input type="number" id="age" name="age" required>
+
+    <label for="gender">Gender:</label>
+    <select id="gender" name="gender" required>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+    </select>
+
+    <label for="device">Primary Device:</label>
+    <select id="device" name="device" required>
+      <option value="Smartphone">Smartphone</option>
+      <option value="Laptop">Laptop</option>
+      <option value="Tablet">Tablet</option>
+      <option value="TV">TV</option>
+    </select>
+
+    <label for="location">Location:</label>
+    <select id="location" name="location" required>
+      <option value="Urban">Urban</option>
+      <option value="Rural">Rural</option>
+    </select>
+
+    <label for="edu">Educational Hours:</label>
+    <input type="number" id="edu" name="edu" step="0.1" required>
+
+    <label for="rec">Recreational Hours:</label>
+    <input type="number" id="rec" name="rec" step="0.1" required>
+
+    <label>Health Impacts:</label>
+    <div class="checkbox-group">
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Vision_Problems"><label>Vision Problems</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Sleep_Problems"><label>Sleep Problems</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Headaches"><label>Headaches</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Obesity_Risk"><label>Obesity</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Back_Pain"><label>Back Pain</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Neck_Pain"><label>Neck Pain</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Eye_Strain"><label>Eye Strain</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Behavioral_Issues"><label>Behavioral Issues</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Attention_Problems"><label>Attention Problems</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Memory_Problems"><label>Memory Problems</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Mood_Swings"><label>Mood Swings</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Fatigue"><label>Fatigue</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Stress"><label>Stress</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Social_Isolation"><label>Social Isolation</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Addiction"><label>Addiction</label></div>
+      <div class="checkbox-item"><input type="checkbox" name="impacts" value="Other_Health_Issues"><label>Other Health Issues</label></div>
+    </div>
+
+    <button type="submit">Predict</button>
+  </form>
+</div>
+
+<div class="result-popup" id="resultPopup"></div>
+
+<script>
+const resultPopup = document.getElementById("resultPopup");
+
+document.getElementById("predictForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const edu = parseFloat(document.getElementById("edu").value);
+  const rec = parseFloat(document.getElementById("rec").value);
+  const selectedImpacts = Array.from(document.querySelectorAll('input[name="impacts"]:checked')).map(cb => cb.value);
+
+  const data = {
+    Name: document.getElementById("name").value,
+    Age: parseInt(document.getElementById("age").value),
+    Gender: document.getElementById("gender").value,
+    Primary_Device: document.getElementById("device").value,
+    Location: document.getElementById("location").value,
+    Educational_Hours: edu,
+    Recreational_Hours: rec,
+    Health_Impacts: selectedImpacts
+  };
+
+  const response = await fetch("http://127.0.0.1:8000/predict", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  });
+
+  const result = await response.json();
+
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString();
+
+  resultPopup.innerHTML = `
+    <strong>${data.Name}</strong><br>
+    Total Screen Time: <strong>${result.total_hours.toFixed(1)} hrs</strong><br>
+    ${result.message}<br>
+    <small>Time: ${timeStr}</small>
+  `;
+
+if(result.total_hours <= result.recommended_max_hours && selectedImpacts.length === 0){
+   
+    resultPopup.style.color = "green";
+    resultPopup.style.backgroundColor = "#d4f7d4"; 
+} else {
+   
+    resultPopup.style.color = "red";
+    resultPopup.style.backgroundColor = "#f7d4d4";
+}
+
+  resultPopup.style.display = "block";
+  setTimeout(() => { resultPopup.style.display = "none"; }, 5000);
+});
+</script>
+
+</body>
+</html>
